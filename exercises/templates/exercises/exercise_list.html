@@ -1,0 +1,112 @@
+{% extends 'exercises/base.html' %}
+
+{% block content %}
+<h1 class="mb-4">Каталог упражнений</h1>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">Фильтр</div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'exercise-list' %}" class="list-group-item">Все</a>
+                <a href="?muscle=chest" class="list-group-item">Грудные</a>
+                <a href="?muscle=back" class="list-group-item">Спина</a>
+                <a href="?muscle=legs" class="list-group-item">Ноги</a>
+                <a href="?muscle=shoulders" class="list-group-item">Плечи</a>
+                <a href="?muscle=arms" class="list-group-item">Руки</a>
+                <a href="?muscle=abs" class="list-group-item">Пресс</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div class="row">
+            {% for exercise in exercises %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if exercise.gif %}
+                        <img src="{{ exercise.gif.url }}" class="card-img-top" style="height: 150px; object-fit: contain;">
+                    {% else %}
+                        <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                            <span class="text-white">Нет изображения</span>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ exercise.title }}</h5>
+                        <p class="card-text">{{ exercise.description|truncatewords:10 }}</p>
+                        <a href="{% url 'exercise-detail' exercise.id %}" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p>Нет упражнений. Добавьте через админку!</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- ✅✅✅ ВОТ ЭТОТ БЛОК НУЖНО ДОБАВИТЬ ✅✅✅ -->
+        <!-- ПАГИНАЦИЯ - КНОПКИ ДЛЯ ПЕРЕХОДА ПО СТРАНИЦАМ -->
+        {% if is_paginated %}
+        <div class="d-flex justify-content-center mt-4">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if current_muscle %}&muscle={{ current_muscle }}{% endif %}">
+                            « Первая
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_muscle %}&muscle={{ current_muscle }}{% endif %}">
+                            ← Предыдущая
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">« Первая</span>
+                    </li>
+                    <li class="page-item disabled">
+                        <span class="page-link">← Предыдущая</span>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_muscle %}&muscle={{ current_muscle }}{% endif %}">
+                            Следующая →
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if current_muscle %}&muscle={{ current_muscle }}{% endif %}">
+                            Последняя »
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Следующая →</span>
+                    </li>
+                    <li class="page-item disabled">
+                        <span class="page-link">Последняя »</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Информация о количестве упражнений -->
+        <div class="text-center mt-2 text-muted">
+            <small>Показано: {{ page_obj.object_list|length }} из {{ page_obj.paginator.count }} упражнений</small>
+        </div>
+        {% endif %}
+        <!-- КОНЕЦ БЛОКА ПАГИНАЦИИ -->
+
+    </div>
+</div>
+{% endblock %}

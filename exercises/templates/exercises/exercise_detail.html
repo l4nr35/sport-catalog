@@ -1,0 +1,17 @@
+{% extends 'exercises/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if exercise.gif %}
+            <img src="{{ exercise.gif.url }}" class="img-fluid" alt="{{ exercise.title }}">
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h1>{{ exercise.title }}</h1>
+        <p><strong>Группа мышц:</strong> {{ exercise.get_muscle_group_display }}</p>
+        <h4>Описание:</h4>
+        <p>{{ exercise.description|linebreaks }}</p>
+    </div>
+</div>
+{% endblock %}
